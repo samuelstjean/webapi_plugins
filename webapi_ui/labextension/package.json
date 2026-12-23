@@ -1,0 +1,43 @@
+{
+  "name": "data-access-ui",
+  "version": "1.0.0",
+  "description": "JupyterLab launcher tile, drawer and status item for the WebAPI Data Access download page",
+  "private": true,
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "style": "style/index.css",
+  "styleModule": "style/index.js",
+  "sideEffects": [
+    "style/*.css",
+    "style/index.js"
+  ],
+  "files": [
+    "lib/**/*.js",
+    "style/**/*.{css,js}"
+  ],
+  "scripts": {
+    "build": "tsc && jupyter labextension build .",
+    "watch": "tsc -w"
+  },
+  "dependencies": {
+    "@jupyterlab/application": "^4.7.0",
+    "@jupyterlab/apputils": "^4.8.0",
+    "@jupyterlab/coreutils": "^6.7.0",
+    "@jupyterlab/launcher": "^4.7.0",
+    "@jupyterlab/mainmenu": "^4.7.0",
+    "@jupyterlab/notebook": "^4.7.0",
+    "@jupyterlab/services": "^7.7.0",
+    "@jupyterlab/statusbar": "^4.7.0",
+    "@jupyterlab/translation": "^4.7.0",
+    "@jupyterlab/ui-components": "^4.7.0",
+    "@lumino/widgets": "^2.3.0"
+  },
+  "devDependencies": {
+    "@jupyter/builder": "^1.4.0",
+    "typescript": "~5.9.0"
+  },
+  "jupyterlab": {
+    "extension": true,
+    "outputDir": "../data_access_ui/labextension"
+  }
+}
