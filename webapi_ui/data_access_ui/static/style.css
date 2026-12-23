@@ -1,0 +1,358 @@
+/*
+ * The download page in Vital's visual identity. Fonts, colours and shapes
+ * come from vitalstyle/vital.css (Atlas in Vital's colours), itself taken from
+ * the portal's tokens.css: keep the values below in step with it.
+ */
+
+/* --- Fonts (vendored, SIL OFL 1.1: see vital/fonts/*/OFL.txt) --------------- */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("vital/fonts/inter/inter-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Fraunces";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("vital/fonts/fraunces/fraunces-latin-opsz-wght.woff2") format("woff2");
+}
+
+/* --- Vital tokens ----------------------------------------------------------- */
+
+:root {
+  --vital-bg: #f7f6f2;
+  --vital-surface: #ffffff;
+  --vital-ink: #14222e;
+  --vital-muted: #55636f;
+  --vital-line: #dfe3e6;
+  --vital-accent: #0b6e6e;
+  --vital-accent-hover: #095a5a;
+  --vital-accent-ink: #ffffff;
+  --vital-accent-soft: #e0efee;
+  --vital-blue: #1f4e8c;
+  --vital-logo-plate: transparent;
+  --vital-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vital-font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --vital-radius: 16px;
+  --vital-radius-sm: 12px;
+  --vital-shadow: 0 1px 2px rgb(20 34 46 / 0.04), 0 8px 24px rgb(20 34 46 / 0.06);
+  /* Status colours: Atlas's success / warning / danger in Vital's theme. */
+  --ok: #1d6b3a;
+  --ok-soft: #e3f1e7;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --error: #a3262a;
+  --error-soft: #fbeaea;
+  --code-bg: #f1f0ea;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --vital-bg: #0f171e;
+    --vital-surface: #16212b;
+    --vital-ink: #e6ecef;
+    --vital-muted: #9fb0bb;
+    --vital-line: #263642;
+    --vital-accent: #4fc1bb;
+    --vital-accent-hover: #74d2cd;
+    --vital-accent-ink: #0f171e;
+    --vital-accent-soft: #173836;
+    --vital-blue: #8fb6ec;
+    /* The logo's wordmark is navy: a light plate on a dark background. */
+    --vital-logo-plate: #f3f7f8;
+    --vital-shadow: none;
+    --ok: #6fcf8e;
+    --ok-soft: #16301f;
+    --warn: #f0b545;
+    --warn-soft: #33290f;
+    --error: #ff8e8a;
+    --error-soft: #3a1a1b;
+    --code-bg: #1c2935;
+  }
+}
+
+/* --- Base --------------------------------------------------------------------- */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--vital-bg);
+  color: var(--vital-ink);
+  font: 15px/1.55 var(--vital-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--vital-font-serif);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+a { color: var(--vital-accent); text-underline-offset: 0.15em; }
+
+:focus-visible { outline: 3px solid var(--vital-blue); outline-offset: 2px; }
+
+/* --- Header (same look as the portal's and Atlas's) ------------------------- */
+
+.nav-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: color-mix(in srgb, var(--vital-bg) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--vital-line);
+}
+.nav-bar__container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 8px clamp(8px, 3vw, 40px);
+}
+.logo-plate { display: inline-flex; padding: 4px 8px; border-radius: 10px; background: var(--vital-logo-plate); }
+.logo-plate img { height: 40px; width: auto; display: block; }
+
+.lang { display: flex; gap: 4px; }
+.lang button {
+  border: 0;
+  background: transparent;
+  color: var(--vital-ink);
+  padding: 7px 12px;
+  border-radius: 10px;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.lang button:hover { background: color-mix(in srgb, var(--vital-line) 55%, transparent); }
+.lang button[aria-pressed="true"] { background: var(--vital-accent-soft); color: var(--vital-accent); font-weight: 600; }
+
+.intro, main, footer { max-width: 920px; margin: 0 auto; padding-inline: clamp(12px, 3vw, 40px); }
+.intro { padding-top: 2rem; }
+h1 { font-size: clamp(1.7rem, 3vw, 2.2rem); margin: 0; }
+.subtitle { margin: 0.4rem 0 0; color: var(--vital-muted); max-width: 46rem; }
+main { padding-bottom: 2rem; }
+
+/* --- Cards ---------------------------------------------------------------------- */
+
+.card {
+  background: var(--vital-surface);
+  border: 1px solid var(--vital-line);
+  border-radius: var(--vital-radius);
+  box-shadow: var(--vital-shadow);
+  padding: 1.4rem 1.6rem;
+  margin: 1.25rem 0;
+}
+.card.failed { border: 2px solid var(--error); }
+.card.succeeded { border-color: var(--ok); }
+
+h2 { font-size: 1.3rem; margin: 0 0 0.9rem; display: flex; align-items: center; gap: 0.7rem; }
+h3 { font-size: 1rem; margin: 1.2rem 0 0.5rem; }
+.num {
+  display: inline-grid; place-items: center; flex-shrink: 0;
+  width: 1.9rem; height: 1.9rem; border-radius: 50%;
+  background: var(--vital-accent-soft); color: var(--vital-accent);
+  font: 600 0.95rem var(--vital-font-sans);
+}
+
+/* --- Forms ---------------------------------------------------------------------- */
+
+label { display: block; font-weight: 600; margin: 0.6rem 0 0.3rem; }
+label.check { display: flex; align-items: center; gap: 0.55rem; font-weight: 400; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--vital-accent); width: 1.05rem; height: 1.05rem; margin: 0; flex-shrink: 0; }
+.hint { color: var(--vital-muted); font-size: 0.9rem; margin: 0.4rem 0; }
+
+input[type="password"], input[type="text"] {
+  font: inherit; color: var(--vital-ink); background: var(--vital-surface);
+  border: 1px solid var(--vital-line); border-radius: 10px; padding: 0.55rem 0.75rem;
+  width: 100%; max-width: 32rem;
+  transition: border-color 0.15s ease;
+}
+input[type="password"]:hover, input[type="text"]:hover { border-color: var(--vital-muted); }
+input[type="password"]:focus, input[type="text"]:focus { border-color: var(--vital-accent); }
+select {
+  font: inherit; color: var(--vital-ink); background: var(--vital-surface);
+  border: 1px solid var(--vital-line); border-radius: 10px; padding: 0.55rem 0.75rem;
+  width: 100%; max-width: 32rem; transition: border-color 0.15s ease;
+}
+select:hover:not(:disabled) { border-color: var(--vital-muted); }
+select:focus { border-color: var(--vital-accent); }
+select:disabled { color: var(--vital-muted); }
+#cohort-manual { max-width: 12rem; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.row { display: flex; gap: 0.5rem; align-items: center; }
+
+/* Pill buttons, like the portal's .btn. */
+button {
+  font: 600 0.95rem var(--vital-font-sans); cursor: pointer;
+  border-radius: 999px; padding: 0.55rem 1.2rem;
+  border: 1px solid var(--vital-line); background: var(--vital-surface); color: var(--vital-ink);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+button:hover:not(:disabled) { border-color: var(--vital-muted); }
+button:disabled { cursor: not-allowed; opacity: 0.5; }
+button.primary { background: var(--vital-accent); border-color: var(--vital-accent); color: var(--vital-accent-ink); }
+button.primary:hover:not(:disabled) { background: var(--vital-accent-hover); border-color: var(--vital-accent-hover); }
+button.danger { color: var(--error); border-color: color-mix(in srgb, var(--error) 50%, var(--vital-line)); }
+button.danger:hover:not(:disabled) { background: var(--error-soft); border-color: var(--error); }
+button.link { border: 0; padding: 0; background: none; color: var(--vital-accent); text-decoration: underline; text-underline-offset: 0.15em; font-weight: 500; border-radius: 0; }
+
+.actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.1rem; flex-wrap: wrap; }
+.count { color: var(--vital-muted); }
+.busy::before {
+  content: ""; display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -0.2em;
+  border: 2px solid var(--vital-line); border-top-color: var(--vital-accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Messages ------------------------------------------------------------------- */
+
+.notice { background: var(--vital-accent-soft); border-radius: var(--vital-radius-sm); padding: 0.6rem 0.9rem; }
+.warning {
+  background: var(--warn-soft); color: var(--vital-ink);
+  border-left: 4px solid var(--warn); border-radius: var(--vital-radius-sm); padding: 0.6rem 0.9rem;
+}
+.warning p { margin: 0.2rem 0; }
+
+.error {
+  background: var(--error-soft); color: var(--vital-ink);
+  border: 1px solid var(--error); border-left: 6px solid var(--error);
+  border-radius: var(--vital-radius-sm); padding: 0.75rem 1rem; margin-top: 1rem;
+}
+.error strong { color: var(--error); display: block; }
+.error.big { font-size: 1.05rem; margin: 0 0 1rem; }
+.error .detail { font-family: ui-monospace, monospace; font-size: 0.84rem; color: var(--vital-muted); margin-top: 0.35rem; word-break: break-word; }
+
+/* --- Sources and tables ----------------------------------------------------------- */
+
+fieldset { border: 0; padding: 0; margin: 0; }
+.choices label {
+  font-weight: 500; display: flex; gap: 0.7rem; align-items: center;
+  padding: 0.6rem 0.9rem; margin: 0.4rem 0; cursor: pointer;
+  border: 1px solid var(--vital-line); border-radius: var(--vital-radius-sm);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.choices label:hover { border-color: var(--vital-muted); }
+.choices label:has(input:checked) { border-color: var(--vital-accent); background: var(--vital-accent-soft); }
+.choices .key { color: var(--vital-muted); font: 400 0.84rem ui-monospace, monospace; }
+
+.group { border: 1px solid var(--vital-line); border-radius: var(--vital-radius-sm); margin: 0.9rem 0; overflow: hidden; }
+.group-head { padding: 0.55rem 0.9rem; background: color-mix(in srgb, var(--vital-bg) 70%, var(--vital-surface)); border-bottom: 1px solid var(--vital-line); }
+.group-head label { margin: 0; display: flex; align-items: center; gap: 0.55rem; }
+.group-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.1rem 1rem; padding: 0.6rem 0.9rem; }
+.group-items label { font: 400 0.9rem ui-monospace, monospace; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0; }
+.badge {
+  font: 600 0.7rem var(--vital-font-sans); text-transform: uppercase; letter-spacing: 0.04em;
+  padding: 0.1rem 0.5rem; border-radius: 999px; background: var(--vital-accent-soft); color: var(--vital-accent);
+}
+.options { margin-top: 1.1rem; }
+
+/* Step 3 blocks: who, format, then categories or tables. */
+.block { margin: 0 0 1.4rem; }
+.block legend { font: 700 1.05rem var(--vital-font-serif); margin-bottom: 0.4rem; padding: 0; }
+.choices label > span { line-height: 1.4; }
+.choices .hint { margin: 0; font-weight: 400; }
+.choices .sub { margin: -0.1rem 0 0.6rem 2.6rem; }
+.choices .sub label { border: 0; padding: 0; margin: 0.3rem 0; font-weight: 600; cursor: default; }
+.choices .sub label:hover { border: 0; }
+.why {
+  margin: 0.8rem 0 0.5rem; padding: 0.7rem 0.9rem;
+  background: var(--vital-accent-soft); border-radius: var(--vital-radius-sm); font-size: 0.93rem;
+}
+.compare summary { cursor: pointer; color: var(--vital-accent); font-weight: 600; padding: 0.3rem 0; width: fit-content; }
+.comparison { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.5rem; }
+.comparison th, .comparison td { text-align: left; vertical-align: top; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--vital-line); }
+.comparison thead th { font-family: var(--vital-font-serif); font-size: 0.95rem; }
+.comparison tbody th { color: var(--vital-muted); font-weight: 600; width: 22%; }
+.comparison td { width: 39%; }
+.categories label { font: 400 0.93rem var(--vital-font-sans); }
+.transfer .choices { margin-top: 0.4rem; }
+.estimate { margin: 0.7rem 0 0; color: var(--vital-ink); font-size: 0.93rem; }
+#cohort option:disabled { color: var(--vital-muted); }
+/* Step 5: how to read, side by side when there is room. */
+.choices.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 0 0.8rem; }
+.choices.two label { align-items: flex-start; }
+.choices.two input { margin-top: 0.2rem; }
+.read { margin: 0.4rem 0 1rem; }
+
+/* --- Progress ----------------------------------------------------------------------- */
+
+.status-line { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; }
+#job-persons { color: var(--vital-muted); }
+progress {
+  appearance: none; width: 100%; height: 10px; margin: 0.6rem 0 1.1rem;
+  border: 0; border-radius: 999px; background: var(--vital-line); overflow: hidden;
+  accent-color: var(--vital-accent);
+}
+progress::-webkit-progress-bar { background: var(--vital-line); border-radius: 999px; }
+progress::-webkit-progress-value { background: var(--vital-accent); border-radius: 999px; transition: width 0.3s ease; }
+progress::-moz-progress-bar { background: var(--vital-accent); border-radius: 999px; }
+
+.tables-status { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tables-status th { text-align: left; font-weight: 600; color: var(--vital-muted); padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--vital-line); }
+.tables-status td { padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--vital-line); }
+.tables-status td:first-child { font-family: ui-monospace, monospace; }
+.tables-status td:nth-child(2) { font-variant-numeric: tabular-nums; }
+.state-done { color: var(--ok); font-weight: 600; }
+.state-failed { color: var(--error); font-weight: 600; }
+.state-absent, .state-cancelled, .state-waiting { color: var(--vital-muted); }
+.state-running, .state-writing { color: var(--vital-accent); font-weight: 500; }
+
+.log {
+  list-style: none; margin: 0; padding: 0.6rem 0.9rem; max-height: 16rem; overflow-y: auto;
+  background: var(--code-bg); border-radius: var(--vital-radius-sm); font: 0.84rem/1.6 ui-monospace, monospace;
+}
+.log li { padding: 0.05rem 0; }
+.log time { color: var(--vital-muted); margin-right: 0.6rem; }
+.log .warn { color: var(--warn); }
+.log .error { color: var(--error); font-weight: 600; background: none; border: 0; padding: 0; margin: 0; border-radius: 0; }
+
+/* --- Code ------------------------------------------------------------------------------ */
+
+.tabs { display: flex; gap: 4px; margin-top: 0.9rem; border-bottom: 1px solid var(--vital-line); padding-bottom: 0.5rem; }
+.tabs button { border: 0; background: transparent; padding: 7px 16px; border-radius: 10px; font-weight: 500; color: var(--vital-ink); }
+.tabs button:hover { background: color-mix(in srgb, var(--vital-line) 55%, transparent); }
+.tabs button[aria-selected="true"] { background: var(--vital-accent-soft); color: var(--vital-accent); font-weight: 600; }
+.code-panel { padding-top: 0.9rem; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.code-lang { font: 700 1.05rem var(--vital-font-serif); }
+pre { background: var(--code-bg); border-radius: var(--vital-radius-sm); padding: 0.9rem 1.1rem; overflow-x: auto; margin: 0.6rem 0; border: 1px solid var(--vital-line); }
+code { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 0.87rem; }
+pre code { white-space: pre-wrap; overflow-wrap: anywhere; }  /* long paths wrap; words and indentation stay whole */
+
+/* --- Downloads ------------------------------------------------------------------------- */
+
+.downloads { list-style: none; padding: 0; margin: 0; }
+.downloads li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--vital-line); flex-wrap: wrap; }
+.downloads li:last-child { border-bottom: 0; }
+.downloads .meta { color: var(--vital-muted); font-size: 0.88rem; }
+.downloads .names { font: 0.86rem ui-monospace, monospace; }
+.downloads .buttons { display: flex; gap: 0.5rem; }
+
+.code-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.insert-note { color: var(--warn); }
+
+/* --- Inside JupyterLab's drawer: the drawer has the title; keep the page compact. */
+
+body.embed .nav-bar { position: static; backdrop-filter: none; background: transparent; border-bottom: 0; }
+body.embed .nav-bar__container { justify-content: flex-end; padding: 6px 12px 0; }
+body.embed .logo-plate { display: none; }
+body.embed .intro { padding-top: 0; }
+body.embed .intro h1 { display: none; }
+body.embed .subtitle { margin-top: 0; font-size: 0.9rem; }
+body.embed .intro, body.embed main, body.embed footer { padding-inline: 12px; }
+body.embed .card { padding: 1rem 1.1rem; margin: 0.8rem 0; border-radius: var(--vital-radius-sm); }
+body.embed .group-items { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
+
+footer { padding-bottom: 2rem; color: var(--vital-muted); font-size: 0.85rem; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+[hidden] { display: none !important; }

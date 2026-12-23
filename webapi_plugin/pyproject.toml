@@ -1,0 +1,33 @@
+# The Python client of the WebAPI Data Access plugin. Install it with
+#
+#     pip install ./webapi_plugin                  # from the folder above
+#     pip install "./webapi_plugin[progress]"      # with progress bars
+#
+# Only webapi_data_access.py is installed; the Java plugin is built with Maven.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "webapi-data-access"
+version = "1.0.0"
+description = "Fetch row-level OMOP CDM data from the WebAPI Data Access plugin into pandas"
+readme = "README.md"
+requires-python = ">=3.12"
+# Minimum versions: the oldest the tests were run with.
+dependencies = [
+    "requests>=2.32.3",
+    "pandas>=2.3.3",
+    "pyarrow>=22.0.0",
+]
+
+[project.optional-dependencies]
+progress = ["tqdm"]
+test = ["pytest"]
+
+[tool.setuptools]
+py-modules = ["webapi_data_access"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

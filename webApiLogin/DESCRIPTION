@@ -1,0 +1,24 @@
+Package: webApiLogin
+Type: Package
+Title: Connect to OMOP CDM Databases with a WebAPI API Key
+Version: 1.0.0
+Authors@R: person("WebAPI Data Access", role = c("aut", "cre"), email = "noreply@example.org")
+Description: Creates connection details for the 'DatabaseConnector' package that
+    log in with short-lived database logins, issued by WebAPI for an API key.
+    Requires a WebAPI with the WebAPI Data Access plugin. The connection details
+    can be given to any OHDSI package, such as Achilles or DataQualityDashboard.
+License: Apache License 2.0
+Encoding: UTF-8
+Imports:
+    DatabaseConnector (>= 6.4.0),
+    digest,
+    jsonlite,
+    rJava,
+    stats,
+    utils
+Suggests:
+    testthat (>= 3.2.0),
+    withr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.0

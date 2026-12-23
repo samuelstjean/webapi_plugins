@@ -1,0 +1,53 @@
+# The download page for the WebAPI Data Access plugin, as a Jupyter server extension.
+# Install it in the Python environment of the users' Jupyter servers:
+#
+#     pip install ./webapi_plugin ./webapi_ui      # from the folder above
+#
+# then restart the users' servers. See README.md.
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-access-ui"
+version = "1.0.0"
+description = "A web page in Jupyter to download OMOP data through the WebAPI Data Access plugin"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "webapi-data-access>=1.0.0",   # ../webapi_plugin: install it first, or from your git server
+    "jupyter_server>=2.13",          # already there wherever Jupyter runs
+]
+
+[project.scripts]
+data-access-ui-check = "data_access_ui.check:main"
+
+[project.optional-dependencies]
+test = ["pytest", "pytest-jupyter[server]>=0.6"]
+# End-to-end tests in a browser (tests/test_browser.py); then: playwright install chromium
+browser = ["pytest", "playwright", "jupyterlab>=4.7", "notebook>=7.7"]
+
+[tool.setuptools]
+packages = ["data_access_ui"]
+
+[tool.setuptools.package-data]
+data_access_ui = ["static/*", "static/vital/*", "static/vital/fonts/*/*"]
+
+# Installed into the environment's prefix:
+# - the file that turns the server extension on (Jupyter reads
+#   <prefix>/etc/jupyter/jupyter_server_config.d/);
+# - the JupyterLab extension (launcher tile, drawer, status item), already
+#   built from labextension/ into data_access_ui/labextension/, so installing
+#   needs no Node.js (JupyterLab reads <prefix>/share/jupyter/labextensions/).
+[tool.setuptools.data-files]
+"etc/jupyter/jupyter_server_config.d" = ["jupyter-config/data_access_ui.json"]
+"share/jupyter/labextensions/data-access-ui" = [
+    "data_access_ui/labextension/package.json",
+    "install.json",
+]
+"share/jupyter/labextensions/data-access-ui/static" = ["data_access_ui/labextension/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["browser: end to end in a real browser, slow; skipped when Playwright or Chromium is missing"]

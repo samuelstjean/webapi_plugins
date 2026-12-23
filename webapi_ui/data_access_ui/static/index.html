@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="xsrf-token" content="{{xsrf}}">
+  <title>Download OMOP data</title>
+  <link rel="icon" href="static/vital/favicon.ico">
+  <link rel="preload" href="static/vital/fonts/inter/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="nav-bar">
+  <div class="nav-bar__container">
+    <span class="logo-plate"><img src="static/vital/vital-logo.png" alt="Vital" height="40"></span>
+    <div class="lang" role="group" aria-label="Language / Langue">
+      <button type="button" data-lang="en" lang="en">English</button>
+      <button type="button" data-lang="fr" lang="fr">Français</button>
+    </div>
+  </div>
+</header>
+
+<div class="intro">
+  <h1 data-i18n="title">Download OMOP data</h1>
+  <p class="subtitle" data-i18n="subtitle"></p>
+</div>
+
+<main>
+  <!-- 1. API key -->
+  <section class="card" id="step-key" aria-labelledby="h-key">
+    <h2 id="h-key"><span class="num">1</span><span data-i18n="key.title"></span></h2>
+    <p class="notice" id="key-saved" hidden>
+      <span id="key-saved-text"></span>
+      <button type="button" class="link" id="forget-key" data-i18n="key.forget" hidden></button>
+    </p>
+    <label for="api-key" data-i18n="key.label"></label>
+    <div class="row">
+      <input id="api-key" type="password" autocomplete="off" spellcheck="false">
+      <button type="button" class="secondary" id="toggle-key" data-i18n="key.show"></button>
+    </div>
+    <p class="hint" data-i18n="key.hint"></p>
+    <label class="check"><input type="checkbox" id="remember"> <span id="remember-text"></span></label>
+    <div class="actions">
+      <button type="button" class="primary" id="fetch-sources" data-i18n="key.fetch"></button>
+      <span class="busy" id="sources-busy" hidden></span>
+    </div>
+    <div class="error" id="key-error" role="alert" hidden></div>
+  </section>
+
+  <!-- 2. Source -->
+  <section class="card" id="step-source" aria-labelledby="h-source" hidden>
+    <h2 id="h-source"><span class="num">2</span><span data-i18n="source.title"></span></h2>
+    <fieldset id="sources" class="choices"><legend class="sr-only" data-i18n="source.title"></legend></fieldset>
+    <p class="hint" id="no-sources" data-i18n="source.none" hidden></p>
+    <span class="busy" id="tables-busy" hidden></span>
+    <div class="error" id="source-error" role="alert" hidden></div>
+  </section>
+
+  <!-- 3. Tables -->
+  <section class="card" id="step-tables" aria-labelledby="h-tables" hidden>
+    <h2 id="h-tables"><span class="num">3</span><span data-i18n="what.title"></span></h2>
+
+    <!-- Who -->
+    <fieldset class="block">
+      <legend data-i18n="who.title"></legend>
+      <div class="choices">
+        <label>
+          <input type="radio" name="who" value="cohort" checked>
+          <span><span data-i18n="who.cohort"></span> <span class="badge" data-i18n="recommended"></span></span>
+        </label>
+        <div class="sub" id="cohort-box">
+          <label for="cohort" data-i18n="who.cohort_id"></label>
+          <select id="cohort" disabled></select>
+          <div id="cohort-manual-box" hidden>
+            <p class="hint" id="cohort-manual-note"></p>
+            <input id="cohort-manual" type="text" inputmode="numeric" autocomplete="off" aria-labelledby="cohort-manual-note">
+          </div>
+          <p class="hint" data-i18n="who.cohort_hint"></p>
+          <p class="warning" id="cohort-none-generated" data-i18n="who.cohort_none_generated" hidden></p>
+        </div>
+        <label><input type="radio" name="who" value="all"> <span data-i18n="who.all"></span></label>
+      </div>
+    </fieldset>
+
+    <!-- Format -->
+    <fieldset class="block">
+      <legend data-i18n="format.title"></legend>
+      <div class="choices">
+        <label>
+          <input type="radio" name="format" value="events" checked>
+          <span><strong data-i18n="format.events"></strong> <span class="badge" data-i18n="recommended"></span><br>
+            <span class="hint" data-i18n="format.events_short"></span></span>
+        </label>
+        <label>
+          <input type="radio" name="format" value="tables">
+          <span><strong data-i18n="format.tables"></strong><br>
+            <span class="hint" data-i18n="format.tables_short"></span></span>
+        </label>
+      </div>
+      <p class="why" data-i18n="format.why"></p>
+      <details class="compare">
+        <summary data-i18n="format.compare"></summary>
+        <table class="comparison">
+          <thead><tr><th></th><th data-i18n="format.events"></th><th data-i18n="format.tables"></th></tr></thead>
+          <tbody id="comparison"></tbody>
+        </table>
+      </details>
+    </fieldset>
+
+    <!-- Simple format: categories -->
+    <fieldset class="block" id="events-box">
+      <legend data-i18n="events.title"></legend>
+      <p class="hint" data-i18n="events.hint"></p>
+      <div class="group-items categories" id="categories"></div>
+    </fieldset>
+
+    <!-- Full format: tables -->
+    <fieldset class="block" id="tables-box" hidden>
+      <legend data-i18n="tables.title"></legend>
+      <p class="hint" data-i18n="tables.hint"></p>
+      <div id="table-groups"></div>
+      <label class="check"><input type="checkbox" id="readable"> <span data-i18n="tables.readable"></span></label>
+    </fieldset>
+
+    <!-- How the data travels from WebAPI: Arrow unless there is a reason not to -->
+    <details class="compare block transfer">
+      <summary data-i18n="transfer.title"></summary>
+      <fieldset>
+        <legend class="visually-hidden" data-i18n="transfer.title"></legend>
+        <div class="choices">
+          <label>
+            <input type="radio" name="transfer" value="arrow" checked>
+            <span><strong data-i18n="transfer.arrow"></strong> <span class="badge" data-i18n="recommended"></span><br>
+              <span class="hint" data-i18n="transfer.arrow_short"></span></span>
+          </label>
+          <label>
+            <input type="radio" name="transfer" value="json">
+            <span><strong data-i18n="transfer.json"></strong><br>
+              <span class="hint" data-i18n="transfer.json_short"></span></span>
+          </label>
+        </div>
+        <p class="why" data-i18n="transfer.why"></p>
+      </fieldset>
+    </details>
+
+    <div class="warning" id="table-warning" hidden></div>
+    <div class="actions">
+      <button type="button" class="primary" id="download" data-i18n="tables.download" disabled></button>
+      <span class="count" id="selected-count"></span>
+    </div>
+    <p class="estimate" id="estimate" role="status" hidden></p>
+    <div class="error" id="tables-error" role="alert" hidden></div>
+  </section>
+
+  <!-- 4. Progress -->
+  <section class="card" id="step-progress" aria-labelledby="h-progress" hidden>
+    <h2 id="h-progress"><span class="num">4</span><span data-i18n="progress.title"></span></h2>
+    <div class="error big" id="job-error" role="alert" hidden></div>
+    <div class="status-line">
+      <strong id="job-status"></strong>
+      <span id="job-persons"></span>
+    </div>
+    <progress id="job-bar" max="1"></progress>
+    <table class="tables-status">
+      <thead><tr><th data-i18n="progress.table"></th><th data-i18n="progress.rows"></th><th data-i18n="progress.state"></th></tr></thead>
+      <tbody id="job-tables"></tbody>
+    </table>
+    <h3 data-i18n="progress.log"></h3>
+    <ol class="log" id="job-log" role="log" aria-live="polite"></ol>
+    <div class="actions">
+      <button type="button" class="danger" id="cancel" data-i18n="progress.cancel" hidden></button>
+    </div>
+  </section>
+
+  <!-- 5. Code -->
+  <section class="card" id="step-code" aria-labelledby="h-code" hidden>
+    <h2 id="h-code"><span class="num">5</span><span data-i18n="code.title"></span></h2>
+    <fieldset class="block read">
+      <legend data-i18n="read.title"></legend>
+      <div class="choices two">
+        <label>
+          <input type="radio" name="read" value="lazy" checked>
+          <span><strong data-i18n="read.lazy"></strong> <span class="badge" data-i18n="recommended"></span><br>
+            <span class="hint" data-i18n="read.lazy_short"></span></span>
+        </label>
+        <label>
+          <input type="radio" name="read" value="eager">
+          <span><strong data-i18n="read.eager"></strong><br>
+            <span class="hint" data-i18n="read.eager_short"></span></span>
+        </label>
+      </div>
+      <p class="why" id="read-why"></p>
+    </fieldset>
+    <p class="hint" id="code-intro"></p>
+    <div class="tabs" role="tablist" aria-labelledby="h-code">
+      <button type="button" role="tab" id="tab-python" data-code="python" aria-controls="code-panel">Python</button>
+      <button type="button" role="tab" id="tab-r" data-code="r" aria-controls="code-panel">R</button>
+      <button type="button" role="tab" id="tab-julia" data-code="julia" aria-controls="code-panel">Julia</button>
+    </div>
+    <div class="code-panel" id="code-panel" role="tabpanel">
+      <div class="code-head">
+        <span class="code-lang" id="code-lang"></span>
+        <span class="code-buttons">
+          <button type="button" class="primary" id="insert" hidden></button>
+          <button type="button" class="secondary" id="copy" data-i18n="code.copy"></button>
+        </span>
+      </div>
+      <p class="hint insert-note" id="insert-note" role="status" hidden></p>
+      <pre><code id="code"></code></pre>
+      <p class="hint" id="code-needs"></p>
+      <p class="hint" id="code-use"></p>
+    </div>
+    <p class="hint"><span data-i18n="code.folder"></span> <code id="code-path"></code></p>
+    <p class="warning" id="code-private"></p>
+  </section>
+
+  <!-- Previous downloads -->
+  <section class="card" id="step-downloads" aria-labelledby="h-downloads">
+    <h2 id="h-downloads" data-i18n="downloads.title"></h2>
+    <p class="hint" id="downloads-keep" hidden></p>
+    <p class="hint" id="downloads-empty" data-i18n="downloads.empty" hidden></p>
+    <ul class="downloads" id="downloads"></ul>
+    <div class="error" id="downloads-error" role="alert" hidden></div>
+  </section>
+</main>
+
+<footer><span data-i18n="footer.server"></span> <code id="server-url"></code></footer>
+<script src="static/app.js"></script>
+</body>
+</html>
