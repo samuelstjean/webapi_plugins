@@ -1,0 +1,23 @@
+# Java
+target/
+# Python
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+build/
+*.egg-info/
+# R
+*.Rcheck/
+.Rhistory
+.RData
+/webApiLogin_*.tar.gz
+# JupyterLab extension: build tools and intermediate output. Its built output,
+# data_access_ui/labextension/, is committed so pip needs no Node.js.
+/webapi_ui/labextension/node_modules/
+/webapi_ui/labextension/lib/
+/webapi_ui/labextension/.yarn/
+/webapi_ui/labextension/*.tsbuildinfo
+# Local settings and secrets
+.claude/
+.env
+logs/
